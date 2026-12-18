@@ -1,0 +1,75 @@
+1. What is the role that Vsync plays in the game loop?It is enabled by default and you can disable it by calling love.window.setMode with the vsync attribute set to false.
+Vsync pauses the loop at the end of each frame until the monitor is ready to refresh, which prevents screen tearing.
+
+2. Implement the Fixed Delta Time loop from the Fix Your Timestep article by changing love.run.
+local fixed_dt = 1 / 60
+    local accumulator = 0
+
+    while true do
+        if love.event then
+            love.event.pump()
+            for name, a, b, c, d, e, f in love.event.poll() do
+                if name == "quit" then
+                    if not love.quit or not love.quit() then
+                        return a
+                    end
+                end
+                love.handlers[name](a, b, c, d, e, f)
+            end
+        end
+
+        if love.timer then
+            love.timer.step()
+            local frame_time = love.timer.getDelta()
+
+            -- 2. Clamp frame_time to prevent the "spiral of death" on lag spikes
+            if frame_time > 0.25 then
+                frame_time = 0.25
+            end
+
+            -- 3. Add elapsed real time into the accumulator
+            accumulator = accumulator + frame_time
+        end
+
+        -- 4. Consume accumulated time in fixed chunks
+        while accumulator >= fixed_dt do
+            if love.update then love.update(fixed_dt) end
+            accumulator = accumulator - fixed_dt
+        end
+
+        if love.graphics and love.graphics.isActive() then
+            love.graphics.clear(love.graphics.getBackgroundColor())
+            love.graphics.origin()
+            if love.draw then love.draw() end
+            love.graphics.present()
+        end
+
+3. Implement the Variable Delta Time loop from the Fix Your Timestep article by changing love.run.
+
+4. Implement the Semi-Fixed Timestep loop from the Fix Your Timestep article by changing love.run.
+
+5. Implement the Free the Physics loop from the Fix Your Timestep article by changing love.run.
+
+6. Create a Circle class that receives x, y and radius arguments in its constructor, has x, y, radius and creation_time attributes and has update and draw methods. The x, y and radius attributes should be initialized to the values passed in from the constructor and the creation_time attribute should be initialized to the relative time the instance was created (see love.timer). The update method should receive a dt argument and the draw function should draw a white filled circle centered at x, y with radius radius (see love.graphics). An instance of this Circle class should be created at position 400, 300 with radius 50. It should also be updated and drawn to the screen. 
+
+7. Create an HyperCircle class that inherits from the Circle class. An HyperCircle is just like a Circle, except it also has an outer ring drawn around it. It should receive additional arguments line_width and outer_radius in its constructor. An instance of this HyperCircle class should be created at position 400, 300 with radius 50, line width 10 and outer radius 120. 
+
+8. 8. What is the purpose of the : operator in Lua? How is it different from . and when should either be used?
+
+9. Suppose we have the following code:
+
+function createCounterTable()
+    return {
+        value = 1,
+        increment = function(self) self.value = self.value + 1 end,
+    }
+end
+
+function love.load()
+    counter_table = createCounterTable()
+    counter_table:increment()
+end
+
+What is the value of counter_table.value? Why does the increment function receive an argument named self? Could this argument be named something else? And what is the variable that self represents in this example?
+
+10. Create a function that returns a table that contains the attributes a, b, c and sum. a, b and c should be initiated to 1, 2 and 3 respectively, and sum should be a function that adds a, b and c together. The final result of the sum should be stored in the c attribute of the table (meaning, after you do everything, the table should have an attribute c with the value 6 in it).
